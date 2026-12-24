@@ -1,0 +1,41 @@
+{
+  "note": "SYNTHETIC numerical illustration only; NOT empirical survey data.",
+  "scale_S": 1000,
+  "initial_b0": 0.32,
+  "threshold_tau": 0.35,
+  "horizon_T": 24,
+  "scenarios": {
+    "S1: Unmitigated Crisis Echo-Chamber": {
+      "pressure": 0.09,
+      "damping": 0.06,
+      "net_drift": 0.03,
+      "resilient": false,
+      "b0": 0.32,
+      "b_T": 1.0
+    },
+    "S2: Partisan / Backfire Official Response": {
+      "pressure": 0.1,
+      "damping": 0.065,
+      "net_drift": 0.035,
+      "resilient": false,
+      "b0": 0.32,
+      "b_T": 1.0
+    },
+    "S3: Procedural Neutrality Only": {
+      "pressure": 0.075,
+      "damping": 0.075,
+      "net_drift": 0.0,
+      "resilient": true,
+      "b0": 0.32,
+      "b_T": 0.32
+    },
+    "S4: Defensive Resilience Package": {
+      "pressure": 0.065,
+      "damping": 0.09,
+      "net_drift": -0.025,
+      "resilient": true,
+      "b0": 0.32,
+      "b_T": 0.0
+    }
+  }
+}

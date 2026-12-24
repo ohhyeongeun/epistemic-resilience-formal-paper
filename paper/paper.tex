@@ -1,0 +1,256 @@
+% !TeX program = lualatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK KR}[Script=Hangul,Language=Korean]
+\setsansfont{Noto Sans CJK KR}[Script=Hangul,Language=Korean]
+\setmonofont{Noto Sans Mono CJK KR}[Scale=0.88]
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{natbib}
+\usepackage{caption}
+
+\definecolor{accent}{HTML}{1E3A5F}
+\definecolor{muted}{HTML}{4B5563}
+
+\newtheorem{definition}{정의}[section]
+\newtheorem{theorem}{정리}[section]
+\newtheorem{proposition}{명제}[section]
+\newtheorem{remark}{주}[section]
+
+\title{\textbf{민주적 인식론적 복원력과 방어적 인지안보:\\[4pt]
+\large Lean 4.37.1 형식 검증 모형과 학제간 종합 워킹페이퍼}\\[8pt]
+\normalsize\textit{Democratic Epistemic Resilience and Defensive Cognitive Security:\\
+A Formal Lean 4.37.1 Model and Interdisciplinary Synthesis}}
+
+\author{오현근 (\textit{Hyeon-Geun Oh}, 吳賢根)\\[2pt]
+\small Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\\
+\small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{https://orcid.org/0009-0007-6327-2520}}
+
+\date{2026년 12월 24일 (Working Paper v1.0)}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+본 워킹페이퍼는 초연결 디지털 환경에서 음모론적 신념과 제도 불신이 형성·확산되는 구조적 메커니즘을 검토하고, 민주주의 사회가 시민의 자율성과 공론장의 안전성을 동시에 보호할 수 있는 \textbf{방어적 인지안보(defensive cognitive security) 및 인식론적 복원력(epistemic resilience)} 프레임워크를 제시한다. 본 연구는 국내외 선행연구 10편을 국제관계·정보학, 계량경제학, 정치철학의 세 관점에서 종합하며, 정당·후보에 대한 가치 판단이나 서열화를 배제하고 모든 정치·미디어 현상에 관한 진술을 해당 원저자에게 명시적으로 귀속시키는 비당파적 중립성을 유지한다. 방법론적으로 본고는 (1) 네트워크 노출 압력, 불안 증폭, 공식 대응의 역화(backfire) 효과, 제도 신뢰, 반증 가능성 감쇠를 포함한 이산시간 추상 모형을 설계하여 \textbf{Lean 4.37.1}에서 핵심 내부 대수 불변량(유계성, 단조성, 역화 비개선성, 안전영역 불변성, 유한시간 흡수, 정책 지배성)을 형식 검증하고, (2) 사전접종(prebunking)·절차적 중립성·교차 노출 등 방어적 개입을 평가하기 위한 계량경제학적 식별 전략과 \textbf{합성(synthetic) 수치 시뮬레이션}을 제시한다. Lean 4.37.1의 검증 결과는 모형의 내부 수학적·논리적 일관성만을 입증하며, 경험적 정치·사회·암호학적 타당성을 입증하지 않는다.
+
+\vspace{8pt}
+\noindent\textbf{Abstract (English).}
+This working paper synthesizes ten peer-reviewed and scholarly works to develop a strictly \emph{defensive} cognitive-security and epistemic-resilience framework for democratic societies. Maintaining non-partisan academic neutrality, every claim regarding political events, media ecosystems, or partisan actors is explicitly attributed to its cited source, with no ranking or evaluation of political parties or candidates. The paper integrates (i) an international relations and intelligence studies perspective emphasizing transnational epistemic networks, OSINT warning indicators, and institutional trust dynamics including official-response backfire effects; (ii) a minimal discrete-time abstract model formally verified in \textbf{Lean 4.37.1} (boundedness, monotonicity, backfire non-improvement, safe-zone invariance, finite-time absorption under strict resilience, and defensive policy dominance); (iii) an econometric identification strategy and reproducible \emph{synthetic} numerical simulation for evaluating defensive interventions (prebunking, procedural neutrality, friction, and cross-cutting exposure); and (iv) a political philosophy analysis grounded in Popperian falsifiability, Millian pluralism, Rawlsian public reason, and procedural legitimacy. Formal proofs establish \emph{internal} algebraic/logical invariants only, not empirical political, sociological, or cryptographic validity.
+
+\vspace{6pt}
+\noindent\textbf{키워드:} 인식론적 복원력, 방어적 인지안보, Lean 4.37.1, 형식 검증, 반증 가능성, 공적 이성, 절차적 정당성
+\end{abstract}
+
+\tableofcontents
+\vspace{1em}
+
+% =========================================================================
+\section{서론: 방어적 인지안보 문제의식과 중립성 원칙}
+\label{sec:intro}
+
+현대 민주주의는 정보의 희소성이 아닌 \emph{주의(attention)와 신뢰(trust)의 취약성}으로 특징지어지는 인지 환경 속에 놓여 있다. \citet{vanprooijen2018belief}은 음모론 신념이 특수한 주변부 현상이 아니라 사회적 위기, 부정적 정서, 위협 탐지 체계의 활성화에 의해 촉발되는 보편적이고 사회적인 현상이며, 건강·대인관계·안전·제도 참여에 실질적 결과를 초래한다고 정리한다. 한국 맥락에서도 문학·서사사적 장기 지속성 \citep{ahn2025conspiracy}, 디지털 플랫폼의 부족주의와 정서적 양극화 \citep{lee2026digital}, 과학·환경 쟁점에서의 불안과 네트워크 매개 효과 \citep{kimlee2026fukushima}, 적대정치의 심리적 역학 \citep{oh_enemy}, 그리고 선거 공정성·비상계엄·탄핵 국면을 둘러싼 미디어 행위성과 제도 신뢰 위기 \citep{kim2025eai,park2025media,min2025election,shin2025democracy,an2026electoral}에 관한 실증·이론 연구가 축적되고 있다.
+
+본 워킹페이퍼는 이러한 선행연구 10편을 \textbf{방어적 인지안보(defensive cognitive security)}와 \textbf{인식론적 복원력(epistemic resilience)}이라는 단일한 분석 틀로 통합한다. 본고의 목적은 ``특정 집단의 신념을 어떻게 설득하거나 조종할 것인가''가 \textbf{결코 아니며}, 오직 ``구조적 정보 환경의 취약 요인이 폐쇄적 신념 고착을 심화시키는 조건을 수학적·제도적으로 규명하고, 민주 사회가 검열이나 권위주의적 간섭 없이 시민의 인식론적 자율성과 공론장의 안전성을 높이는 방어 조건''을 탐색하는 데 있다.
+
+\begin{remark}[중립성·귀속성·범위 원칙]
+본고는 다음 네 가지 학술 원칙을 엄격히 준수한다.
+\begin{enumerate}
+  \item \textbf{명시적 귀속(Explicit Attribution):} 정치적 사건, 미디어 생태계, 특정 행위자에 관한 서술은 서술자의 객관적 단정이 아니라 해당 원저자(\textit{예: 이기라(2026)는…, 박선희(2025)는…, 신진욱(2025)은…})의 분석으로 명시 귀속한다.
+  \item \textbf{비당파적 중립성(Non-Partisan Neutrality):} 정당·후보·진영에 대한 규범적 점수화나 서열화를 배제한다.
+  \item \textbf{형식 검증 범위 제한(Formal Scope Disclaimer):} Lean 4.37.1 증명은 추상 모형의 \emph{내부 대수·논리 불변량}만을 검증하며, 경험적 정치·사회·심리·암호학적 타당성을 증명하지 않는다.
+  \item \textbf{합성 시뮬레이션 명시(Synthetic Illustration Disclaimer):} Python 수치 시뮬레이션은 실제 설문조사 데이터가 아닌 \emph{합성 수치 예시}이며, 모형의 대수적 경계 조건을 시각화하는 용도로만 제시한다.
+\end{enumerate}
+\end{remark}
+
+% =========================================================================
+\section{국제관계·정보학 관점: 인지안보와 제도 신뢰 역학}
+\label{sec:ir_intel}
+
+\subsection{초국가적 인식론적 네트워크와 전략적 정보환경 취약성}
+국제관계 및 정보학의 관점에서 인지안보(cognitive security)는 사회가 외부 또는 내부의 왜곡·불안 증폭 신호로부터 자율적 판단 능력을 유지하고, 위기 시 합리적 의사결정 구조를 보존하는 역량을 의미한다. \citet{lee2026digital}는 한국 디지털 공론장의 극단적 양극화가 단순한 알고리즘 편향의 우연한 산물이 아니라, 조직적 개입과 상업적 확산 행위자가 상호작용하는 구조적 현상이라고 분석한다. 유사하게 \citet{park2025media}는 12.3 비상계엄과 탄핵정국을 사례로 삼아 디지털 정치부족주의 환경에서 미디어가 단순 전달자를 넘어 능동적 행위자로 작동하는 양상을 논하며, \citet{shin2025democracy}는 계엄과 탄핵 이후 한국 민주주의를 파워엘리트, 극우 생태계, 정당정치 지형의 상호작용 속에서 진단한다.
+
+역사적·문화적 관점에서 \citet{ahn2025conspiracy}는 1990년대 한국 소설 속 음모론적 상상력을 분석하며, 명확한 외부의 적이 약화되는 탈냉전 전환기에도 불안과 서사적 공백을 메우기 위해 `적의 형상'과 음모 서사가 재구성될 수 있음을 보여 준다. 이는 오늘날의 정보환경 취약성이 특정 플랫폼만의 산물이 아니라, 사회경제적 전환기마다 재활성화되는 장기적 서사 구조와 초국가적 네트워크의 결합임을 시사한다.
+
+\subsection{경보 지표(Warning Indicators)와 OSINT 복원력}
+방어적 정보분석(defensive intelligence analysis)은 개별 표현을 억압하는 사후 검열 대신, 공론장 전체의 구조적 취약성 상승을 조기에 포착하는 \emph{개방형 출처(OSINT) 기반 경보 지표}에 초점을 맞춘다. 선행연구를 종합하면 다음 네 가지 구조적 신호를 비당파적·비개인식별 경보 지표로 도출할 수 있다.
+
+\begin{table}[htbp]
+\centering
+\caption{선행연구 기반 방어적 인지안보 경보 지표 종합}
+\label{tab:literature_map}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{선행연구} & \textbf{분석 차원} & \textbf{원저자가 제시한 핵심 메커니즘 (요약 귀속)} & \textbf{모형 매개변수} \\
+\midrule
+\citet{lee2026digital} & 플랫폼·네트워크 & 알고리즘·편향에 더해 조직적 개입 및 상업적 확산이 부족주의와 정서적 양극화를 심화 & 노출 압력 ($e$) \\
+\citet{park2025media} & 미디어 행위성 & 비상계엄·탄핵정국에서 디지털 정치부족주의와 능동적 미디어 행위성 분석 & 노출 압력 ($e$) \\
+\citet{min2025election} & 수용자 조절효과 & 미디어 이용과 부정선거 신념 간 관계에서 유권자 정치 성향의 조절 효과 검토 & 노출 ($e$)·상호작용 \\
+\citet{kimlee2026fukushima} & 심리·OSOR 모형 & 후쿠시마 처리수 음모론 신념 형성에서 심리적 동기, 불안, 사회적 네트워크의 통합 작용 & 불안 증폭 ($a$) \\
+\citet{oh_enemy} & 정치심리 & 한국 적대정치의 심리적 엔진(상호 복합체 구도) 분석 & 불안 ($a$)·정체성 방어 \\
+\citet{vanprooijen2018belief} & 사회심리 기초 & 음모론 신념의 4대 기본 원칙(결과성·보편성·정서성·사회성) 및 위기 반응성 제시 & 불안 ($a$)·반증성 ($f$) \\
+\citet{ahn2025conspiracy} & 문화·서사사 & 1990년대 한국 문학에서 탈냉전 이후 음모론적 상상력과 `적' 형상의 재구성 & 서사 취약성 ($b_0$) \\
+\citet{kim2025eai} & 제도 신뢰·역화 & 선거 공정성 인식과 선관위 신뢰 구조 및 공식 대응의 역화 가능성 논의 & 신뢰 ($c$)·역화 ($r$) \\
+\citet{shin2025democracy} & 거시 민주주의 & 계엄·탄핵 이후 파워엘리트·극우 생태계·정당정치 지형의 민주주의 진단 & 신뢰 ($c$)·환경 압력 \\
+\citet{an2026electoral} & 선거 음모론 결정요인 & 한국에서 선거 음모론 신념을 설명하는 결정요인 탐색 & 신뢰 ($c$)·반증성 ($f$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{제도 신뢰 역학과 공식 대응의 역화(Backfire) 효과}
+\citet{kim2025eai}는 양극화 상황에서 선거 공정성 인식과 중앙선거관리위원회에 대한 신뢰 문제를 다루며, 제도 신뢰가 이미 분열된 환경에서는 공식 기관의 해명이나 반박이 의도와 달리 회의주의를 강화하는 \emph{역화(backfire) 효과}로 이어질 수 있는 위험을 지적한다. 방어적 인지안보 관점에서 이는 매우 중요한 설계 제약을 의미한다. 즉, 국가기관이나 공식 기구가 당파적·훈계적 어조로 ``정답''을 선언하는 방식은 인지안보의 방어력이 아니라 오히려 상승 압력($r > 0$)으로 작용할 수 있으며, 반대로 감사·투명성·제3자 검증 가능성 같은 \emph{절차적 중립성}을 통해 $r \to 0$으로 낮추는 것이 선행 조건이 된다.
+
+% =========================================================================
+\section{추상 방어적 이론 모형과 Lean 4.37.1 형식 검증}
+\label{sec:formal_model}
+
+\subsection{이산시간 인식론적 복원력 모형 정의}
+실수 부동소수점 오차를 제거하고 Lean 4.37.1 핵심 라이브러리만으로 완전 검증 가능하도록, 상태 공간을 정규화된 정수 구간 $\{0, 1, \dots, S\}$(예: $S = 1000$은 $[0, 1]$ 구간의 천분율)로 정의한다. 상태 변수 $b_t \in \{0, \dots, S\}$는 시점 $t$에서의 \emph{폐쇄적·비반증적 신념 취약도(epistemic vulnerability)}를 나타낸다($b_t = 0$은 반증 가능성에 완전히 열린 상태, $b_t = S$는 완전히 고착된 폐쇄 루프 상태).
+
+매개변수 튜플 $p = (S, e, a, r, c, f) \in \mathbb{N}^6$은 다음 의미를 가진다.
+\begin{itemize}
+  \item $e$ (\texttt{exp}): 네트워크 노출 및 에코체임버 증폭 압력
+  \item $a$ (\texttt{anx}): 정서적 위협·불안 증폭 압력
+  \item $r$ (\texttt{backfire}): 공식 대응의 당파적·방어적 역화(reactance) 항
+  \item $c$ (\texttt{cred}): 제도적 신뢰도 및 절차적 정당성 감쇠 항
+  \item $f$ (\texttt{fals}): 포퍼식 반증 가능성, 비판적 사고, 사전접종(prebunking) 감쇠 항
+\end{itemize}
+
+총 상승 압력을 $P(p) = e + a + r$, 총 방어적 감쇠를 $D(p) = c + f$라 정의할 때, 한 단계 상태 전이 함수 $\mathrm{step}_p : \mathbb{N} \to \mathbb{N}$은 다음과 같이 하한 $0$과 상한 $S$로 절단된 이산시간 동학으로 정의된다.
+\begin{equation}
+  b_{t+1} = \mathrm{step}_p(b_t) = \min\!\Big(S,\; \max\big(0,\; b_t + P(p) - D(p)\big)\Big).
+  \label{eq:step}
+\end{equation}
+Lean 4에서 자연수(\texttt{Nat}) 뺄셈은 음수를 $0$으로 자동 절단하므로, $\max(0, \cdot)$ 연산이 내장되어 정확한 대수적 동치를 이룬다.
+
+\subsection{Lean 4.37.1 형식 검증 정리 및 공리 감사}
+모듈 \texttt{lean/EpistemicResilience.lean}에서 검증된 핵심 내부 불변량은 표~\ref{tab:lean_theorems}와 같다.
+
+\begin{table}[htbp]
+\centering
+\caption{Lean 4.37.1 형식 검증 정리 요약 (\texttt{lean/EpistemicResilience.lean})}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm}}
+\toprule
+\textrm{\textbf{Lean 정리명}} & \textbf{핵심 수학적 진술} & \textbf{방어적 함의} \\
+\midrule
+traj\_bounded & $b_0 \le S \implies \forall t,\; b_t \le S$ & 상태 공간의 전역 유계성 \\
+traj\_mono\_state & $b_1 \le b_2 \implies \forall t,\; \mathrm{traj}_p(b_1,t) \le \mathrm{traj}_p(b_2,t)$ & 초기 취약도 단조성 \\
+step\_anti\_damping & $D(p_1) \le D(p_2) \implies \mathrm{step}_{p_2}(b) \le \mathrm{step}_{p_1}(b)$ & 감쇠($c,f$) 강화의 안전 효과 \\
+backfire\_never\_improves & $\mathrm{step}_{p[r:=0]}(b) \le \mathrm{step}_p(b)$ & 역화는 안전성을 절대 개선 불가 \\
+safe\_invariance & $P(p) \le D(p) \land b_0 \le \tau \implies \forall t,\; b_t \le \tau$ & 안전영역 불변성 (임계치 유지) \\
+traj\_nonincreasing\_of\_resilient & $P(p) \le D(p) \implies \forall t,\; b_{t+1} \le b_t$ & 단조 비증가 회복 \\
+traj\_reaches\_zero\_of\_strict & $P(p) < D(p) \implies \mathrm{traj}_p(b_0, b_0) = 0$ & 엄격 복원력 하 유한시간 흡수 \\
+traj\_dominance & $\mathrm{dominates}(p_{\mathrm{def}}, p_{\mathrm{base}}) \implies \forall t,\; b^{\mathrm{def}}_t \le b^{\mathrm{base}}_t$ & 방어적 정책 조합의 전 시점 지배성 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+검증 환경은 \texttt{Lean (version 4.37.1, x86\_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)}이며, 외부 라이브러리 없이 순수 코어 커널에서 \textbf{0 errors, 0 \texttt{sorry}, 0 custom axioms}(표준 Lean 공리 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}만 사용) 및 종료 코드 \texttt{0}으로 컴파일되었다.
+
+\begin{remark}[형식 검증 범위 고지]
+Lean 4.37.1의 검증은 식~\eqref{eq:step}으로 정의된 \emph{추상 모형 내부의} 대수적·논리적 일관성만을 보증한다. 본 증명은 실제 유권자의 심리, 언론 효과 크기, 선거 제도의 신뢰도 또는 암호학적 안전성에 관한 \emph{경험적 타당성}을 증명하지 않는다.
+\end{remark}
+
+% =========================================================================
+\section{계량경제학적 평가 전략과 합성 시뮬레이션}
+\label{sec:econometrics}
+
+\subsection{방어적 개입 평가를 위한 계량경제학적 식별 전략}
+실제 공론장 데이터를 이용해 방어적 개입(사전접종, 정보 마찰/출처 투명성, 교차 노출, 절차적 책임성 강화)의 효과를 평가할 때에는 자기선택(self-selection)과 내생성이 핵심 장애물이다. 선행연구의 변수 구조를 반영한 다층 식별 전략은 다음과 같다.
+
+\begin{enumerate}
+  \item \textbf{매개·OSOR 구조모형 \citep{kimlee2026fukushima}:} 개인 특성($O_1$)이 불안·위협 인식 및 미디어 노출($S$)을 거쳐 비판적 검증 및 추론($O_2$), 그리고 최종 신념 취약도($R$)에 이르는 간접효과를 부트스트랩 신뢰구간과 함께 추정한다.
+  \item \textbf{조절효과 상호작용 모형 \citep{min2025election}:}
+  \begin{equation}
+    b_{it} = \alpha_i + \gamma_t + \beta_1\,\mathrm{Media}_{it} + \beta_2\,(\mathrm{Media}_{it} \times Z_i) + \delta\,\mathrm{Interv}_{it} + \varepsilon_{it},
+  \end{equation}
+  여기서 $Z_i$는 사전 측정된 정치 성향 또는 제도 신뢰 수준이며, 개체·시점 고정효과($\alpha_i, \gamma_t$)를 통해 시간불변 교란요인을 통제한다.
+  \item \textbf{패널 이중차분법(DiD) 및 도구변수(IV):} 단계적(staggered) 사전접종 캠페인이나 플랫폼 출처표시 UI 도입 시에는 Callaway--Sant'Anna 유형의 이질적 처치효과 추정량을 사용하여 사전평행추세(parallel trends)를 검증한다. 외생적 변동이 부족한 경우 플랫폼 기능 출시 일정이나 지역별 정보 접근 비용을 후보 도구변수로 검토하되 배제제약(exclusion restriction) 위반 가능성을 명시한다.
+  \item \textbf{민감도 경계(Sensitivity Bounds):} 미관측 교란요인이 추정된 방어 효과($\hat{\delta}$)를 무력화하는 데 필요한 상대적 설명력을 보고하여, 과잉 인과 주장을 방지한다.
+\end{enumerate}
+
+\subsection{합성(Synthetic) 수치 시뮬레이션}
+실증 데이터가 아닌 모형 동작의 \emph{합성 수치 예시}로서, \texttt{scripts/simulate\_epistemic\_resilience.py}에서 $S = 1000$, 초기 취약도 $b_0 = 0.32$, 안전 임계치 $\tau = 0.35$, 시간 지평 $T = 24$에 대한 네 가지 가상 시나리오를 비교하였다.
+
+\begin{table}[htbp]
+\centering
+\caption{합성(Synthetic) 시나리오 수치 요약 ($S=1000, b_0=0.32, \tau=0.35, T=24$; \textbf{실증 데이터 아님})}
+\label{tab:sim_summary}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{시나리오} & \textbf{압력 $(e+a+r)$} & \textbf{감쇠 $(c+f)$} & \textbf{순변화} & \textbf{복원 조건} & \textbf{최종 $b_{24}$} \\
+\midrule
+S1: 위기·에코체임버 미대응 & 0.090 & 0.060 & $+0.030$ & 불충족 & 1.000 \\
+S2: 당파적·역화 공식 대응 & 0.100 & 0.065 & $+0.035$ & 불충족 & 1.000 \\
+S3: 절차적 중립성 단독 & 0.075 & 0.075 & $0.000$ & 충족 & 0.320 \\
+S4: 방어적 복원력 패키지 & 0.065 & 0.090 & $-0.025$ & 엄격 충족 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+그림~\ref{fig:trajectories}는 네 시나리오의 시간별 궤적을 보여 준다. 공식 대응이 역화 효과($r = 0.025$)를 유발하는 S2는 단순 미대응(S1)과 유사하게 상한 $1.000$으로 포화되는 반면, 역화를 제거한 S3는 초기 안전 수준($0.320$)을 유지하고, 제도 신뢰와 반증 가능성을 동시 강화한 S4는 엄격 복원력 조건($P < D$) 하에서 유한시간 내 $0.000$으로 수렴한다. 그림~\ref{fig:phase}는 $(e+a+r)/S$와 $(c+f)/S$ 평면에서 대각선 경계 $c+f = e+a+r$를 기준으로 복원 영역과 고착 영역이 날카롭게 분리됨을 시각화한다.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig1_trajectories.png}
+  \caption{합성 수치 예시: 방어적 정책 조합별 인식론적 취약도 궤적 ($b_0=0.32, \tau=0.35$, 실증 데이터 아님).}
+  \label{fig:trajectories}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig2_phase_damping.png}
+  \caption{합성 위상도: 총 방어적 감쇠 $(c+f)/S$ 대비 총 압력 $(e+a+r)/S$에 따른 최종 취약도 $b_{20}$ (실증 데이터 아님).}
+  \label{fig:phase}
+\end{figure}
+
+단위 테스트 스위트(\texttt{scripts/test\_simulation.py}) 6개 항목(유계성, 단조성, 역화 비개선성, 안전영역 불변성, 유한시간 흡수, 정책 지배성)이 모두 통과하여 Python 구현이 Lean 4.37.1 정리들과 정확히 일치함이 확인되었다.
+
+% =========================================================================
+\section{정치철학적 분석: 인식론적 자율성과 민주적 정당성}
+\label{sec:philosophy}
+
+형식 모형이 $c + f \ge e + a + r$ 조건을 도출하더라도, 정치철학적 질문은 그대로 남는다: \emph{민주주의 국가는 권위주의적 검열이나 인식론적 가부장주의(epistemic paternalism)로 미끄러지지 않고 어떻게 $f$와 $c$를 높일 수 있는가?}
+
+\subsection{포퍼적 반증 가능성 대 폐쇄된 비반증 루프}
+칼 포퍼(Karl Popper)의 관점에서 열린 사회와 닫힌 사회의 경계는 ``완벽한 진리를 소유하는가''가 아니라 ``오류를 수정할 수 있는 반증 가능성(falsifiability)의 제도를 유지하는가''에 있다. \citet{vanprooijen2018belief}과 \citet{ahn2025conspiracy}가 보여 주듯 음모론적 서사는 반박 증거를 오히려 은폐의 증거로 흡수하는 자기완결적 구조를 취하기 쉽다. 따라서 방어적 정책은 특정 발화를 금지하기보다 \emph{근거 출처의 검증 가능성, 독립적 감사, 반증 절차의 공개성}을 높여 시민이 스스로 폐쇄 루프를 식별할 수 있도록 지원($f$ 증대)해야 한다.
+
+\subsection{밀의 다원주의와 롤스의 공적 이성}
+존 스튜어트 밀(John Stuart Mill)의 표현의 자유 옹호론은 소수 의견이나 틀린 주장을 공권력으로 일률 삭제할 경우, 참된 신념조차 살아 있는 논증이 아닌 경직된 교조로 퇴화할 위험을 경고한다. 존 롤스(John Rawls)의 \emph{공적 이성(public reason)} 원칙 역시 다원적 시민들이 서로의 포괄적 세계관을 강요하지 않고, 모두가 수용 가능한 절차적 기준과 공개 가능한 증거에 호소하여 정당성을 확보할 것을 요구한다.
+
+이 관점은 본고의 Lean 4.37.1 정리 \texttt{backfire\_never\_improves}와 직접 공명한다. 공식 기구가 특정 결론의 수용을 강압하거나 당파적 수사를 사용할 경우, 공적 이성의 중립성이 훼손되면서 역화 항 $r > 0$이 활성화되어 사회 전체의 인식론적 안전성이 악화된다. 결국 가장 지속 가능한 방어적 인지안보는 \emph{강제적 침묵}이 아니라 \emph{절차적 정당성(procedural legitimacy), 교차 검토가 가능한 투명한 제도, 시민의 자율적 판별 역량}의 결합이다.
+
+% =========================================================================
+\section{결론 및 AI 활용 고지}
+\label{sec:conclusion}
+
+본 워킹페이퍼는 국내외 선행연구 10편을 방어적 인지안보의 관점에서 통합하고, 이산시간 인식론적 복원력 모형의 내부 대수 불변량을 Lean 4.37.1로 형식 검증하였으며, 합성 시뮬레이션과 계량경제학적 식별 전략 및 정치철학적 규범 조건을 연결하였다. 핵심 함의는 명확하다. 민주적 공론장의 안전성은 표현의 억압이 아니라 (1) 절차적 중립성으로 공식 대응의 역화($r$)를 최소화하고, (2) 제도 신뢰($c$)와 반증 가능성·사전접종($f$)의 합을 노출·불안 압력($e+a$) 이상으로 유지할 때 구조적으로 확보될 수 있다. 후속 연구에서는 실제 한국 패널·실험 데이터를 결합하여 본 모형의 추상 매개변수를 경험적으로 추정하고, 비대칭적 네트워크 토폴로지로 형식 검증을 확장할 필요가 있다.
+
+\vspace{1em}
+\noindent\textbf{AI 활용 고지 (AI Assistance Disclosure).}
+본 워킹페이퍼의 구조화, 문헌 메타데이터 교차 확인, Lean 4.37.1 형식 증명 코드 초안 작성, Python 합성 시뮬레이션 및 LaTeX 조판 과정에서 대규모 언어 모델 기반 AI 도구의 보조를 받았다. 모든 인용 서지, Lean 4.37.1 컴파일 결과, 시뮬레이션 단위 테스트 및 중립성·귀속성 원칙의 최종 검토 책임은 저자에게 있다.
+
+\vspace{0.5em}
+\noindent\textbf{라이선스 (Dual License).}
+소스 코드 및 Lean 4 증명(\texttt{lean/}, \texttt{scripts/})은 \textbf{MIT License}로, 논문 원고·문서·도표(\texttt{paper/}, \texttt{README.md})는 \textbf{CC-BY-4.0}으로 이중 배포한다.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
