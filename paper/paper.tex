@@ -6,9 +6,9 @@
 
 \usepackage{luatexko}
 \IfFontExistsTF{Noto Serif CJK KR}{
-  \setmainfont{Noto Serif CJK KR}[Script=Hangul,Language=Korean]
-  \setsansfont{Noto Sans CJK KR}[Script=Hangul,Language=Korean]
-  \setmonofont{Noto Sans Mono CJK KR}[Scale=0.88]
+  \setmainhangulfont{Noto Serif CJK KR}
+  \setsanshangulfont{Noto Sans CJK KR}
+  \setmonohangulfont{Noto Sans Mono CJK KR}[Scale=0.88]
 }{
   \IfFontExistsTF{Noto Serif KR}{
     \setmainhangulfont{Noto Serif KR}
@@ -50,6 +50,7 @@ A Formal Lean 4.37.1 Model and Interdisciplinary Synthesis}}
 
 \date{2026년 12월 24일 (Working Paper v1.0)}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -149,11 +150,11 @@ This working paper synthesizes ten peer-reviewed and scholarly works to develop 
 Lean 4에서 자연수(\texttt{Nat}) 뺄셈은 음수를 $0$으로 자동 절단하므로, $\max(0, \cdot)$ 연산이 내장되어 정확한 대수적 동치를 이룬다.
 
 \subsection{Lean 4.37.1 형식 검증 정리 및 공리 감사}
-모듈 \texttt{lean/EpistemicResilience.lean}에서 검증된 핵심 내부 불변량은 표~\ref{tab:lean_theorems}와 같다.
+모듈 \texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean}에서 검증된 핵심 내부 불변량은 표~\ref{tab:lean_theorems}와 같다.
 
 \begin{table}[htbp]
 \centering
-\caption{Lean 4.37.1 형식 검증 정리 요약 (\texttt{lean/EpistemicResilience.lean})}
+\caption{Lean 4.37.1 형식 검증 정리 요약 (\texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean})}
 \label{tab:lean_theorems}
 \footnotesize
 \begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.9cm}}
@@ -172,7 +173,7 @@ traj\_dominance & $\mathrm{dominates}(p_{\mathrm{def}}, p_{\mathrm{base}}) \impl
 \end{tabularx}
 \end{table}
 
-검증 환경은 \texttt{Lean (version 4.37.1, x86\_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)}이며, 외부 라이브러리 없이 순수 코어 커널에서 \textbf{0 errors, 0 \texttt{sorry}, 0 custom axioms}(표준 Lean 공리 \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}만 사용) 및 종료 코드 \texttt{0}으로 컴파일되었다.
+검증 환경은 Lean 4.37.1(x86\_64 Linux, 커밋 \texttt{6be762c4})이며, 외부 라이브러리 없이 순수 코어 커널에서 \textbf{0 errors, 0 \texttt{sorry}, 0 custom axioms}(표준 Lean 공리 \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, \texttt{Quot.\allowbreak{}sound}만 사용) 및 종료 코드 \texttt{0}으로 컴파일되었다.
 
 \begin{remark}[형식 검증 범위 고지]
 Lean 4.37.1의 검증은 식~\eqref{eq:step}으로 정의된 \emph{추상 모형 내부의} 대수적·논리적 일관성만을 보증한다. 본 증명은 실제 유권자의 심리, 언론 효과 크기, 선거 제도의 신뢰도 또는 암호학적 안전성에 관한 \emph{경험적 타당성}을 증명하지 않는다.
@@ -197,7 +198,7 @@ Lean 4.37.1의 검증은 식~\eqref{eq:step}으로 정의된 \emph{추상 모형
 \end{enumerate}
 
 \subsection{합성(Synthetic) 수치 시뮬레이션}
-실증 데이터가 아닌 모형 동작의 \emph{합성 수치 예시}로서, \texttt{scripts/simulate\_epistemic\_resilience.py}에서 $S = 1000$, 초기 취약도 $b_0 = 0.32$, 안전 임계치 $\tau = 0.35$, 시간 지평 $T = 24$에 대한 네 가지 가상 시나리오를 비교하였다.
+실증 데이터가 아닌 모형 동작의 \emph{합성 수치 예시}로서, \texttt{scripts/\allowbreak{}simulate\_\allowbreak{}epistemic\_\allowbreak{}resilience.\allowbreak{}py}에서 $S = 1000$, 초기 취약도 $b_0 = 0.32$, 안전 임계치 $\tau = 0.35$, 시간 지평 $T = 24$에 대한 네 가지 가상 시나리오를 비교하였다.
 
 \begin{table}[htbp]
 \centering
@@ -232,7 +233,7 @@ S4: 방어적 복원력 패키지 & 0.065 & 0.090 & $-0.025$ & 엄격 충족 & 0
   \label{fig:phase}
 \end{figure}
 
-단위 테스트 스위트(\texttt{scripts/test\_simulation.py}) 6개 항목(유계성, 단조성, 역화 비개선성, 안전영역 불변성, 유한시간 흡수, 정책 지배성)이 모두 통과하여 Python 구현이 Lean 4.37.1 정리들과 정확히 일치함이 확인되었다.
+단위 테스트 스위트(\texttt{scripts/\allowbreak{}test\_\allowbreak{}simulation.\allowbreak{}py}) 6개 항목(유계성, 단조성, 역화 비개선성, 안전영역 불변성, 유한시간 흡수, 정책 지배성)이 모두 통과하여 Python 구현이 Lean 4.37.1 정리들과 정확히 일치함이 확인되었다.
 
 % =========================================================================
 \section{정치철학적 분석: 인식론적 자율성과 민주적 정당성}
@@ -246,21 +247,24 @@ S4: 방어적 복원력 패키지 & 0.065 & 0.090 & $-0.025$ & 엄격 충족 & 0
 \subsection{밀의 다원주의와 롤스의 공적 이성}
 존 스튜어트 밀(John Stuart Mill)의 표현의 자유 옹호론은 소수 의견이나 틀린 주장을 공권력으로 일률 삭제할 경우, 참된 신념조차 살아 있는 논증이 아닌 경직된 교조로 퇴화할 위험을 경고한다. 존 롤스(John Rawls)의 \emph{공적 이성(public reason)} 원칙 역시 다원적 시민들이 서로의 포괄적 세계관을 강요하지 않고, 모두가 수용 가능한 절차적 기준과 공개 가능한 증거에 호소하여 정당성을 확보할 것을 요구한다.
 
-이 관점은 본고의 Lean 4.37.1 정리 \texttt{backfire\_never\_improves}와 직접 공명한다. 공식 기구가 특정 결론의 수용을 강압하거나 당파적 수사를 사용할 경우, 공적 이성의 중립성이 훼손되면서 역화 항 $r > 0$이 활성화되어 사회 전체의 인식론적 안전성이 악화된다. 결국 가장 지속 가능한 방어적 인지안보는 \emph{강제적 침묵}이 아니라 \emph{절차적 정당성(procedural legitimacy), 교차 검토가 가능한 투명한 제도, 시민의 자율적 판별 역량}의 결합이다.
+이 관점은 본고의 Lean 4.37.1 정리 \texttt{backfire\_\allowbreak{}never\_\allowbreak{}improves}와 직접 공명한다. 공식 기구가 특정 결론의 수용을 강압하거나 당파적 수사를 사용할 경우, 공적 이성의 중립성이 훼손되면서 역화 항 $r > 0$이 활성화되어 사회 전체의 인식론적 안전성이 악화된다. 결국 가장 지속 가능한 방어적 인지안보는 \emph{강제적 침묵}이 아니라 \emph{절차적 정당성(procedural legitimacy), 교차 검토가 가능한 투명한 제도, 시민의 자율적 판별 역량}의 결합이다.
 
 % =========================================================================
+\section{연구의 한계}
+첫째, 본고의 수치는 합성 자료에서 나왔으며 실제 여론이나 제도 신뢰를 측정한 값이 아니다. 둘째, 모형은 한 집단의 평균 취약도만 다루므로 집단 간 차이와 비대칭 연결망을 반영하지 못한다. 셋째, 검토한 선행연구 10편은 체계적 검색으로 뽑은 표본이 아니다. 넷째, Lean 증명은 대수적 성질만 확인하며 가정이 현실에 맞는지는 보증하지 않는다.
+
 \section{결론 및 AI 활용 고지}
 \label{sec:conclusion}
 
-본 워킹페이퍼는 국내외 선행연구 10편을 방어적 인지안보의 관점에서 통합하고, 이산시간 인식론적 복원력 모형의 내부 대수 불변량을 Lean 4.37.1로 형식 검증하였으며, 합성 시뮬레이션과 계량경제학적 식별 전략 및 정치철학적 규범 조건을 연결하였다. 핵심 함의는 명확하다. 민주적 공론장의 안전성은 표현의 억압이 아니라 (1) 절차적 중립성으로 공식 대응의 역화($r$)를 최소화하고, (2) 제도 신뢰($c$)와 반증 가능성·사전접종($f$)의 합을 노출·불안 압력($e+a$) 이상으로 유지할 때 구조적으로 확보될 수 있다. 후속 연구에서는 실제 한국 패널·실험 데이터를 결합하여 본 모형의 추상 매개변수를 경험적으로 추정하고, 비대칭적 네트워크 토폴로지로 형식 검증을 확장할 필요가 있다.
+본 워킹페이퍼는 국내외 선행연구 10편을 방어적 인지안보의 관점에서 통합하고, 이산시간 인식론적 복원력 모형의 내부 대수 불변량을 Lean 4.37.1로 형식 검증하였으며, 합성 시뮬레이션과 계량경제학적 식별 전략 및 정치철학적 규범 조건을 연결하였다. 모형의 함의는 다음과 같다. 민주적 공론장의 안전성은 표현의 억압이 아니라 (1) 절차적 중립성으로 공식 대응의 역화($r$)를 최소화하고, (2) 제도 신뢰($c$)와 반증 가능성·사전접종($f$)의 합을 노출·불안 압력($e+a$) 이상으로 유지할 때 모형 안에서 확보된다. 후속 연구에서는 실제 한국 패널·실험 데이터를 결합하여 본 모형의 추상 매개변수를 경험적으로 추정하고, 비대칭적 네트워크 토폴로지로 형식 검증을 확장할 필요가 있다.
 
 \vspace{1em}
 \noindent\textbf{AI 활용 고지 (AI Assistance Disclosure).}
-본 워킹페이퍼의 구조화, 문헌 메타데이터 교차 확인, Lean 4.37.1 형식 증명 코드 초안 작성, Python 합성 시뮬레이션 및 LaTeX 조판 과정에서 대규모 언어 모델 기반 AI 도구의 보조를 받았다. 모든 인용 서지, Lean 4.37.1 컴파일 결과, 시뮬레이션 단위 테스트 및 중립성·귀속성 원칙의 최종 검토 책임은 저자에게 있다.
+본 워킹페이퍼의 구조화, 문헌 메타데이터 교차 확인, Lean 4.37.1 형식 증명 코드 초안 작성, Python 합성 시뮬레이션 및 LaTeX 조판 과정에서 대규모 언어 모델 기반 AI 도구의 보조를 받았다. 모든 인용 서지, Lean 4.37.1 컴파일 결과, 시뮬레이션 단위 테스트 및 중립성·귀속성 원칙의 최종 검토 책임은 저자에게 있다. 2026년 12월 26일 개정에서는 Claude(Anthropic)를 사용해 국내 문헌 6편의 서지를 DBpia에서 확인하고, Lean 파일을 다시 컴파일하고, 한계 절의 초안을 작성하였다.
 
 \vspace{0.5em}
 \noindent\textbf{라이선스 (Dual License).}
-소스 코드 및 Lean 4 증명(\texttt{lean/}, \texttt{scripts/})은 \textbf{MIT License}로, 논문 원고·문서·도표(\texttt{paper/}, \texttt{README.md})는 \textbf{CC-BY-4.0}으로 이중 배포한다.
+소스 코드 및 Lean 4 증명(\texttt{lean/}, \texttt{scripts/})은 \textbf{MIT License}로, 논문 원고·문서·도표(\texttt{paper/}, \texttt{README.\allowbreak{}md})는 \textbf{CC-BY-4.0}으로 이중 배포한다.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
