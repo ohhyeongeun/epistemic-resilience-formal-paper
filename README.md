@@ -6,6 +6,7 @@
 - **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
 - **ORCID:** https://orcid.org/0009-0007-6327-2520
 - **Date:** 2026-12-24
+- **Languages:** [한국어 (original)](paper/paper.pdf) · [English](paper/paper.en.pdf) · [简体中文](paper/paper.zh.pdf) (translations build with XeLaTeX)
 - **Dual License:** **MIT** (`lean/`, `scripts/`) | **CC-BY-4.0** (`paper/`, `README.md`, figures)
 
 ## Overview & Strict Defensive Framing

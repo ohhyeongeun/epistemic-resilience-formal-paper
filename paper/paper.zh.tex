@@ -1,0 +1,233 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newtheorem{remark}{注}[section]
+\xeCJKsetup{CJKspace=true}
+\xeCJKDeclareCharClass{CJK}{"2460->"24FF}
+\renewcommand{\contentsname}{目录}
+\title{\textbf{民主社会的认识论韧性与防御性认知安全：\\[4pt]\large Lean 4.37.1 形式化验证模型与跨学科综合}}
+\author{吴贤根（Hyeon-Geun Oh）\\[2pt]
+\small 清州大学地籍学科，韩国清州\\
+\small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{https://orcid.org/0009-0007-6327-2520}}
+\date{2026 年 12 月 24 日（工作论文 v1.0）\\[2pt]\small 中文译本，以韩文版（\texttt{paper.tex}）为准。}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent
+本工作论文考察在超连接数字环境中阴谋论信念与制度不信任形成和扩散的结构性机制，并提出\textbf{防御性认知安全（defensive cognitive security）与认识论韧性（epistemic resilience）}框架，使民主社会能够同时保护公民自主与公共领域的安全。本文从国际关系与情报学、计量经济学、政治哲学三个视角综合韩国国内外 10 项既有研究，保持非党派的中立：不对政党和候选人作价值判断或排序，并将有关政治与媒体现象的一切陈述明确归于原作者。在方法上，本文（1）设计了一个离散时间抽象模型，包含网络暴露压力、焦虑放大、官方回应的逆火效应、制度信任和可证伪性衰减，并在 \textbf{Lean 4.37.1} 中形式化验证其核心内部代数不变量（有界性、单调性、逆火不改善性、安全区不变性、有限时间吸收、政策占优性）；（2）提出用于评估预先接种（prebunking）、程序中立、交叉暴露等防御性干预的计量经济学识别策略和\textbf{合成（synthetic）数值模拟}。Lean 4.37.1 的验证结果只确立模型内部的数学和逻辑一致性，不能证明其在经验上的政治、社会或密码学有效性。
+
+\vspace{6pt}
+\noindent\textbf{关键词：}认识论韧性；防御性认知安全；Lean 4.37.1；形式化验证；可证伪性；公共理性；程序正当性
+\end{abstract}
+
+\noindent{\small 关于人名：韩文文献的作者姓名按原文以韩文标注，因为并非所有作者的汉字姓名均已核实。}
+
+\tableofcontents
+\vspace{1em}
+
+\section{引言：防御性认知安全的问题意识与中立性原则}
+\label{sec:intro}
+现代民主所处的认知环境，其特征不是信息稀缺，而是\emph{注意力与信任的脆弱}。\citet{vanprooijen2018belief} 归纳指出，阴谋论信念并非特殊的边缘现象，而是由社会危机、负面情绪和威胁侦测系统的激活所触发的普遍的社会现象，并对健康、人际关系、安全和制度参与产生实际后果。在韩国语境中，相关实证与理论研究也在不断积累，涉及其在文学与叙事史上的长期延续 \citep{ahn2025conspiracy}、数字平台的部落主义与情感极化 \citep{lee2026digital}、科学与环境争议中焦虑和网络的中介作用 \citep{kimlee2026fukushima}、敌对政治的心理动力 \citep{oh_enemy}，以及围绕选举公正、紧急戒严和弹劾局面的媒体能动性与制度信任危机 \citep{kim2025eai,park2025media,min2025election,shin2025democracy,an2026electoral}。
+
+本文将这 10 项研究整合进\textbf{防御性认知安全}与\textbf{认识论韧性}这一统一的分析框架。本文的目的\textbf{绝不是}探讨“如何说服或操纵特定群体的信念”，而仅在于从数学和制度上阐明：结构性信息环境中的脆弱因素在何种条件下会加深封闭信念的固化，并探索民主社会在不诉诸审查或威权式干预的情况下，提高公民认识论自主和公共领域安全的防御条件。
+
+\begin{remark}[中立性、归属与范围原则]
+本文严格遵守以下四项学术原则。
+\begin{enumerate}
+  \item \textbf{明确归属：}有关政治事件、媒体生态和特定行为者的叙述，均明确归于原作者的分析（例如“이기라（2026）认为……”“박선희（2025）认为……”“신진욱（2025）认为……”），而非叙述者的客观断言。
+  \item \textbf{非党派中立：}不对政党、候选人或阵营作规范性评分或排序。
+  \item \textbf{形式化验证的范围限制：}Lean 4.37.1 的证明只验证抽象模型的\emph{内部代数与逻辑不变量}，不证明经验上的政治、社会、心理或密码学有效性。
+  \item \textbf{合成模拟声明：}Python 数值模拟是\emph{合成数值示例}，而非真实调查数据，仅用于直观展示模型的代数边界条件。
+\end{enumerate}
+\end{remark}
+
+\section{国际关系与情报学视角：认知安全与制度信任的动态}
+\label{sec:ir_intel}
+\subsection{跨国认识论网络与战略信息环境的脆弱性}
+从国际关系与情报学的角度看，认知安全是指社会在面对外部或内部的歪曲信号和放大焦虑的信号时保持自主判断能力，并在危机中维护理性决策结构的能力。\citet{lee2026digital} 分析认为，韩国数字公共领域的极端极化并非单纯由算法偏差偶然造成，而是有组织的介入与商业性扩散行为者相互作用的结构性现象。类似地，\citet{park2025media} 以 12 月 3 日紧急戒严和弹劾局面为例，讨论在数字政治部落主义环境中，媒体如何超越单纯的传递者而作为能动的行为者运作；\citet{shin2025democracy} 则从权力精英、极右生态和政党政治格局的相互作用中诊断戒严与弹劾之后的韩国民主。
+
+从历史与文化的角度，\citet{ahn2025conspiracy} 分析了 20 世纪 90 年代韩国小说中的阴谋论想象，表明即使在明确的外部敌人弱化的后冷战转型期，“敌人形象”和阴谋叙事仍可能被重构，以填补焦虑和叙事空白。这提示，今日信息环境的脆弱性并非某一平台的产物，而是在每次社会经济转型期被重新激活的长期叙事结构与跨国网络的结合。
+
+\subsection{预警指标与开源情报（OSINT）韧性}
+防御性情报分析不采用压制个别表达的事后审查，而着眼于\emph{基于开源情报（OSINT）的预警指标}，以便及早捕捉公共领域整体结构性脆弱程度的上升。综合既有研究，可以得出下列结构性信号，作为非党派且不识别个人的预警指标。
+
+\begin{table}[htbp]
+\centering
+\caption{基于既有研究的防御性认知安全预警指标综合。资料来源：作者依据所列文献整理。}
+\label{tab:literature_map}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{既有研究} & \textbf{分析维度} & \textbf{原作者提出的核心机制（归属性概述）} & \textbf{模型参数} \\
+\midrule
+\citet{lee2026digital} & 平台与网络 & 除算法和偏差外，有组织的介入和商业性扩散加深部落主义与情感极化 & 暴露压力（$e$） \\
+\citet{park2025media} & 媒体能动性 & 分析戒严与弹劾局面中的数字政治部落主义和能动的媒体行为 & 暴露压力（$e$） \\
+\citet{min2025election} & 受众调节效应 & 考察选民政治倾向在媒体使用与选举舞弊信念之间的调节效应 & 暴露（$e$）、交互作用 \\
+\citet{kimlee2026fukushima} & 心理、O-S-O-R 模型 & 在福岛处理水阴谋论信念的形成中，心理动机、焦虑与社会网络的综合作用 & 焦虑放大（$a$） \\
+\citet{oh_enemy} & 政治心理 & 分析韩国敌对政治的心理引擎（相互情结的格局） & 焦虑（$a$）、身份防御 \\
+\citet{vanprooijen2018belief} & 社会心理学基础 & 提出阴谋论信念的四项基本原则（后果性、普遍性、情绪性、社会性）及其对危机的反应性 & 焦虑（$a$）、可证伪性（$f$） \\
+\citet{ahn2025conspiracy} & 文化与叙事史 & 20 世纪 90 年代韩国文学中后冷战时期阴谋论想象与“敌人”形象的重构 & 叙事脆弱性（$b_0$） \\
+\citet{kim2025eai} & 制度信任与逆火 & 讨论对选举公正的认知、对选举管理委员会的信任结构，以及官方回应产生逆火的可能 & 信任（$c$）、逆火（$r$） \\
+\citet{shin2025democracy} & 宏观民主 & 诊断戒严与弹劾之后的民主：权力精英、极右生态与政党政治格局 & 信任（$c$）、环境压力 \\
+\citet{an2026electoral} & 选举阴谋论的决定因素 & 探索解释韩国选举阴谋论信念的决定因素 & 信任（$c$）、可证伪性（$f$） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{制度信任的动态与官方回应的逆火效应}
+\citet{kim2025eai} 讨论了极化状况下对选举公正的认知和对中央选举管理委员会的信任，并指出一种风险：在制度信任已经分裂的环境中，官方机构的解释或反驳可能事与愿违，导致强化怀疑的\emph{逆火（backfire）效应}。从防御性认知安全的角度看，这是十分重要的设计约束。也就是说，国家机关或官方机构以党派化或训诫的口吻宣布“正确答案”，可能并非防御力量，反而成为上升压力（$r>0$）；相反，前提条件是通过审计、透明和第三方可验证性等\emph{程序中立}使 $r\to 0$。
+
+\section{抽象防御模型与 Lean 4.37.1 形式化验证}
+\label{sec:formal_model}
+\subsection{离散时间认识论韧性模型的定义}
+为消除实数浮点误差，并仅凭 Lean 4.37.1 核心库即可完全验证，我们将状态空间定义为归一化的整数区间 $\{0,1,\dots,S\}$（例如 $S=1000$ 表示区间 $[0,1]$ 的千分率）。状态变量 $b_t\in\{0,\dots,S\}$ 表示时刻 $t$ 的\emph{认识论脆弱度（epistemic vulnerability）}，即信念封闭且不可证伪的程度（$b_t=0$ 为对证伪完全开放的状态，$b_t=S$ 为完全固化的封闭循环状态）。
+
+参数元组 $p=(S,e,a,r,c,f)\in\mathbb{N}^6$ 的含义如下。
+\begin{itemize}
+  \item $e$（\texttt{exp}）：网络暴露与回音室放大压力
+  \item $a$（\texttt{anx}）：情绪性威胁与焦虑的放大压力
+  \item $r$（\texttt{backfire}）：官方回应的党派性或防御性逆火（reactance，心理抗拒）项
+  \item $c$（\texttt{cred}）：制度信任度与程序正当性的衰减项
+  \item $f$（\texttt{fals}）：波普尔式可证伪性、批判性思维与预先接种（prebunking）的衰减项
+\end{itemize}
+
+令总上升压力为 $P(p)=e+a+r$，总防御衰减为 $D(p)=c+f$，则单步状态转移函数 $\mathrm{step}_p:\mathbb{N}\to\mathbb{N}$ 定义为在下界 $0$ 和上界 $S$ 处截断的离散时间动力学：
+\begin{equation}
+  b_{t+1} = \mathrm{step}_p(b_t) = \min\!\Big(S,\; \max\big(0,\; b_t + P(p) - D(p)\big)\Big).
+  \label{eq:step}
+\end{equation}
+在 Lean 4 中，自然数（\texttt{Nat}）减法会自动将负数截断为 $0$，因此 $\max(0,\cdot)$ 运算已内置其中，代数等价严格成立。
+
+\subsection{Lean 4.37.1 形式化验证的定理与公理审计}
+模块 \texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean} 中验证的核心内部不变量见表~\ref{tab:lean_theorems}。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean 4.37.1 形式化验证定理摘要 (\texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean}). 资料来源：作者。}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\textrm{\textbf{Lean 定理名}} & \textbf{核心数学陈述} & \textbf{防御含义} \\
+\midrule
+traj\_bounded & $b_0 \le S \implies \forall t,\; b_t \le S$ & 状态空间的全局有界性 \\
+traj\_mono\_state & $b_1 \le b_2 \implies \forall t,\; \mathrm{traj}_p(b_1,t) \le \mathrm{traj}_p(b_2,t)$ & 对初始脆弱度的单调性 \\
+step\_anti\_damping & $D(p_1) \le D(p_2) \implies \mathrm{step}_{p_2}(b) \le \mathrm{step}_{p_1}(b)$ & 强化衰减（$c,f$）的安全效应 \\
+backfire\_never\_improves & $\mathrm{step}_{p[r:=0]}(b) \le \mathrm{step}_p(b)$ & 逆火绝不可能改善安全性 \\
+safe\_invariance & $P(p) \le D(p) \land b_0 \le \tau \implies \forall t,\; b_t \le \tau$ & 安全区不变性（保持在阈值内） \\
+traj\_nonincreasing\_of\_resilient & $P(p) \le D(p) \implies \forall t,\; b_{t+1} \le b_t$ & 单调不增的恢复 \\
+traj\_reaches\_zero\_of\_strict & $P(p) < D(p) \implies \mathrm{traj}_p(b_0, b_0) = 0$ & 严格韧性下的有限时间吸收 \\
+traj\_dominance & $\mathrm{dominates}(p_{\mathrm{def}}, p_{\mathrm{base}}) \implies \forall t,\; b^{\mathrm{def}}_t \le b^{\mathrm{base}}_t$ & 防御政策组合在各时刻的占优性 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+验证环境为 Lean 4.37.1（x86\_64 Linux，提交 \texttt{6be762c4}）。在不使用外部库的纯核心内核中，编译结果为 \textbf{0 个错误、0 个 \texttt{sorry}、0 个自定义公理}（仅使用标准 Lean 公理 \texttt{propext}、\texttt{Classical.\allowbreak{}choice}、\texttt{Quot.\allowbreak{}sound}），退出代码为 \texttt{0}。
+
+\begin{remark}[形式化验证的范围]
+Lean 4.37.1 的验证只保证由式~\eqref{eq:step} 定义的\emph{抽象模型内部}的代数与逻辑一致性。这些证明并不证明有关真实选民心理、媒体效应大小、选举制度可信度或密码学安全性的\emph{经验有效性}。
+\end{remark}
+
+\section{计量经济学评估策略与合成模拟}
+\label{sec:econometrics}
+\subsection{评估防御性干预的计量经济学识别策略}
+利用真实公共领域数据评估防御性干预（预先接种、信息摩擦与来源透明、交叉暴露、强化程序问责）的效果时，自选择（self-selection）和内生性是主要障碍。反映既有研究变量结构的多层识别策略如下。
+\begin{enumerate}
+  \item \textbf{中介与 O-S-O-R 结构模型 \citep{kimlee2026fukushima}：}以自助法置信区间估计间接效应，其路径由个人特征（$O_1$）经焦虑与威胁感知及媒体暴露（$S$），到批判性核查与推理（$O_2$），最终至信念脆弱度（$R$）。
+  \item \textbf{调节效应交互模型 \citep{min2025election}：}
+  \begin{equation}
+    b_{it} = \alpha_i + \gamma_t + \beta_1\,\mathrm{Media}_{it} + \beta_2\,(\mathrm{Media}_{it} \times Z_i) + \delta\,\mathrm{Interv}_{it} + \varepsilon_{it},
+  \end{equation}
+  其中 $Z_i$ 为事先测得的政治倾向或制度信任水平，并通过个体与时间固定效应（$\alpha_i,\gamma_t$）控制不随时间变化的混杂因素和共同冲击。
+  \item \textbf{面板双重差分法（DiD）与工具变量（IV）：}在预先接种活动或平台来源标注界面分批（staggered）推出时，使用 Callaway--Sant'Anna 类型的异质性处理效应估计量，并检验事前平行趋势。若外生变异不足，可考虑将平台功能发布日程或地区间信息获取成本作为候选工具变量，但须说明违反排他性约束的可能。
+  \item \textbf{敏感性界限：}报告未观测混杂因素要抵消所估计的防御效应（$\hat{\delta}$）所需的相对解释力，以防止过度的因果主张。
+\end{enumerate}
+
+\subsection{合成（Synthetic）数值模拟}
+作为模型行为的\emph{合成数值示例}而非经验数据，\texttt{scripts/\allowbreak{}simulate\_\allowbreak{}epistemic\_\allowbreak{}resilience.\allowbreak{}py} 在 $S=1000$、初始脆弱度 $b_0=0.32$、安全阈值 $\tau=0.35$、时间跨度 $T=24$ 的条件下比较了四种假想情景。
+
+\begin{table}[htbp]
+\centering
+\caption{合成（Synthetic）情景数值摘要（$S=1000$，$b_0=0.32$，$\tau=0.35$，$T=24$；\textbf{非经验数据}）。资料来源：作者计算。}
+\label{tab:sim_summary}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{情景} & \textbf{压力 $(e+a+r)$} & \textbf{衰减 $(c+f)$} & \textbf{净变化} & \textbf{韧性条件} & \textbf{最终 $b_{24}$} \\
+\midrule
+S1：危机与回音室，未应对 & 0.090 & 0.060 & $+0.030$ & 不满足 & 1.000 \\
+S2：党派化且逆火的官方回应 & 0.100 & 0.065 & $+0.035$ & 不满足 & 1.000 \\
+S3：仅程序中立 & 0.075 & 0.075 & $0.000$ & 满足 & 0.320 \\
+S4：防御性韧性组合 & 0.065 & 0.090 & $-0.025$ & 严格满足 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+图~\ref{fig:trajectories} 显示四种情景随时间的轨迹。官方回应引发逆火效应（$r=0.025$）的 S2 与单纯未应对的 S1 相似，均饱和于上限 $1.000$；消除逆火的 S3 维持初始安全水平（$0.320$）；同时强化制度信任与可证伪性的 S4 在严格韧性条件（$P<D$）下于有限时间内收敛至 $0.000$。图~\ref{fig:phase} 在 $(e+a+r)/S$ 与 $(c+f)/S$ 平面上，以对角边界 $c+f=e+a+r$ 为界，直观展示韧性区与固化区的明确分离。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig1_trajectories.png}
+  \caption{合成数值示例：不同防御政策组合下的认识论脆弱度轨迹（$b_0=0.32$，$\tau=0.35$，非经验数据）。横轴为离散时间步，纵轴为脆弱度 $b_t$。资料来源：作者计算。}
+  \label{fig:trajectories}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig2_phase_damping.png}
+  \caption{合成相图：最终脆弱度 $b_{20}$ 随总压力 $(e+a+r)/S$（横轴）与总防御衰减 $(c+f)/S$（纵轴）的变化（非经验数据）。资料来源：作者计算。}
+  \label{fig:phase}
+\end{figure}
+
+单元测试（\texttt{scripts/\allowbreak{}test\_\allowbreak{}simulation.\allowbreak{}py}）的 6 项（有界性、单调性、逆火不改善性、安全区不变性、有限时间吸收、政策占优性）全部通过，在所测试的情形中，Python 实现与 Lean 4.37.1 定理一致。
+
+\section{政治哲学分析：认识论自主与民主正当性}
+\label{sec:philosophy}
+即使形式模型得出 $c+f\ge e+a+r$ 的条件，政治哲学的问题依然存在：\emph{民主国家如何在不滑向威权审查或认识论家长主义（epistemic paternalism）的前提下提高 $f$ 与 $c$？}
+
+\subsection{波普尔的可证伪性与封闭的不可证伪循环}
+在卡尔·波普尔（Karl Popper）看来，开放社会与封闭社会的界线不在于“是否拥有完美的真理”，而在于“是否维持能够纠正错误的可证伪性制度”。正如 \citet{vanprooijen2018belief} 与 \citet{ahn2025conspiracy} 所示，阴谋论叙事容易形成自我封闭的结构，把反证反而吸收为隐瞒的证据。因此，防御性政策不应禁止特定言论，而应提高\emph{证据来源的可核查性、独立审计和证伪程序的公开性}，帮助公民自行识别封闭循环（提高 $f$）。
+
+\subsection{密尔的多元主义与罗尔斯的公共理性}
+约翰·斯图尔特·密尔（John Stuart Mill）对言论自由的辩护警告说，如果公权力一概删除少数意见或错误主张，即便真实的信念也有从活的论证退化为僵化教条的危险。约翰·罗尔斯（John Rawls）的\emph{公共理性（public reason）}原则同样要求多元社会中的公民不强加各自的整全性世界观，而诉诸所有人都能接受的程序标准和可公开的证据来确立正当性。
+
+这一视角与本文的 Lean 4.37.1 定理 \texttt{backfire\_\allowbreak{}never\_\allowbreak{}improves} 直接呼应。当官方机构强迫人们接受特定结论或使用党派修辞时，公共理性的中立性受损，逆火项 $r>0$ 被激活，在模型中整个社会的认识论安全随之恶化。归根结底，最可持续的防御性认知安全不是\emph{强制沉默}，而是\emph{程序正当性、可交叉审查的透明制度与公民自主辨别能力}的结合。
+
+\section{研究的局限}
+第一，本文的数值来自合成数据，并非对实际舆论或制度信任的测量。第二，模型只涉及单一群体的平均脆弱度，未能反映群体间差异和非对称网络。第三，所考察的 10 项既有研究并非经系统检索选出的样本。第四，Lean 证明只确认代数性质，不保证假设符合现实。
+
+\section{结论与 AI 使用声明}
+\label{sec:conclusion}
+本文从防御性认知安全的视角整合了韩国国内外 10 项既有研究，以 Lean 4.37.1 形式化验证了离散时间认识论韧性模型的内部代数不变量，并将合成模拟、计量经济学识别策略与政治哲学的规范条件联系起来。模型的含义如下：在模型内，民主公共领域的安全不是靠压制表达，而是靠（1）以程序中立将官方回应的逆火（$r$）降至最低，以及（2）使制度信任（$c$）与可证伪性、预先接种（$f$）之和不低于暴露与焦虑压力（$e+a$）来保障的。后续研究需要结合韩国的实际面板数据和实验数据，对本模型的抽象参数作经验估计，并将形式化验证扩展到非对称网络拓扑。
+
+\vspace{1em}
+\noindent\textbf{AI 使用声明。}
+在本文的结构编排、文献元数据交叉核对、Lean 4.37.1 形式化证明代码起草、Python 合成模拟和 LaTeX 排版过程中，得到了基于大语言模型的 AI 工具的协助。所有引用书目、Lean 4.37.1 编译结果、模拟单元测试以及中立性与归属原则的最终审查责任由作者承担。在 2026 年 12 月 26 日的修订中，使用 Claude（Anthropic）在 DBpia 上核对了 6 篇韩文文献的书目，重新编译了 Lean 文件，起草了局限一节，并制作了本中文译本。
+
+\vspace{0.5em}
+\noindent\textbf{双重许可。}
+源代码与 Lean 4 证明（\texttt{lean/}、\texttt{scripts/}）以 \textbf{MIT License} 发布；论文文稿、文档和图表（\texttt{paper/}、\texttt{README.\allowbreak{}md}）以 \textbf{CC-BY-4.0} 发布。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

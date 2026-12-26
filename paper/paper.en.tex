@@ -1,0 +1,225 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK KR}
+\setCJKsansfont{Noto Sans CJK KR}
+\setCJKmonofont{Noto Sans Mono CJK KR}
+\xeCJKsetup{CJKspace=true}
+\xeCJKDeclareCharClass{CJK}{"2460->"24FF}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor}
+\usepackage[skip=6pt]{caption}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newtheorem{remark}{Remark}[section]
+\setlength{\emergencystretch}{3em}
+\title{\textbf{Democratic Epistemic Resilience and Defensive Cognitive Security:\\[4pt]
+\large A Formal Lean 4.37.1 Model and Interdisciplinary Synthesis}}
+\author{Hyeon-Geun Oh\\[2pt]
+\small Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea\\
+\small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{https://orcid.org/0009-0007-6327-2520}}
+\date{24 December 2026 (Working Paper v1.0)\\[2pt]\small English translation; the Korean version (\texttt{paper.tex}) is the original.}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent
+This working paper reviews the structural mechanisms by which conspiracy beliefs and institutional distrust form and spread in a hyperconnected digital environment, and proposes a framework of \textbf{defensive cognitive security and epistemic resilience} through which a democratic society can protect both the autonomy of its citizens and the safety of the public sphere. It synthesizes ten Korean and international studies from three perspectives: international relations and intelligence studies, econometrics, and political philosophy. It maintains non-partisan neutrality: it does not evaluate or rank parties or candidates, and it attributes every statement about political or media phenomena explicitly to the original author. Methodologically, the paper (1) designs a discrete-time abstract model with network exposure pressure, anxiety amplification, the backfire effect of official responses, institutional trust, and falsifiability damping, and formally verifies its core internal algebraic invariants in \textbf{Lean 4.37.1} (boundedness, monotonicity, backfire non-improvement, safe-zone invariance, finite-time absorption, and policy dominance); and (2) presents an econometric identification strategy and a \textbf{synthetic numerical simulation} for evaluating defensive interventions such as prebunking, procedural neutrality, and cross-cutting exposure. The Lean 4.37.1 results establish only the internal mathematical and logical consistency of the model. They do not establish empirical political, social, or cryptographic validity.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} epistemic resilience, defensive cognitive security, Lean 4.37.1, formal verification, falsifiability, public reason, procedural legitimacy
+\end{abstract}
+
+\noindent{\small\textit{Note on names.} Korean-language sources are cited with their authors' names in Hangul, as in the original, because the authors' own romanizations were not confirmed for all of them.}
+
+\tableofcontents
+\vspace{1em}
+
+\section{Introduction: The Problem of Defensive Cognitive Security and the Principle of Neutrality}
+\label{sec:intro}
+Modern democracy exists in a cognitive environment marked not by a scarcity of information but by the \emph{fragility of attention and trust}. \citet{vanprooijen2018belief} conclude that conspiracy beliefs are not a peculiar fringe phenomenon but a universal and social one, triggered by societal crisis, negative emotion, and the activation of threat-detection systems, with real consequences for health, relationships, safety, and participation in institutions. In the Korean context, too, empirical and theoretical work has accumulated on the long persistence of such narratives in literature \citep{ahn2025conspiracy}, the tribalism and affective polarization of digital platforms \citep{lee2026digital}, the mediating role of anxiety and networks in scientific and environmental controversies \citep{kimlee2026fukushima}, the psychological dynamics of antagonistic politics \citep{oh_enemy}, and media agency and the crisis of institutional trust surrounding electoral fairness, emergency martial law, and impeachment \citep{kim2025eai,park2025media,min2025election,shin2025democracy,an2026electoral}.
+
+This working paper integrates these ten studies into a single analytical framework of \textbf{defensive cognitive security} and \textbf{epistemic resilience}. Its purpose is \textbf{by no means} to ask how the beliefs of a particular group might be changed or manipulated. It is solely to identify, mathematically and institutionally, the conditions under which vulnerabilities in the structural information environment deepen the entrenchment of closed beliefs, and to explore the defensive conditions under which a democratic society can increase the epistemic autonomy of its citizens and the safety of the public sphere without censorship or authoritarian interference.
+
+\begin{remark}[Principles of neutrality, attribution, and scope]
+This paper strictly observes four scholarly principles.
+\begin{enumerate}
+  \item \textbf{Explicit attribution:} Descriptions of political events, media ecosystems, and particular actors are attributed to the analysis of the original author (\textit{e.g., ``이기라 (2026) argues\ldots'', ``박선희 (2025) argues\ldots'', ``신진욱 (2025) argues\ldots''}) and are not presented as this paper's own objective assertions.
+  \item \textbf{Non-partisan neutrality:} Normative scoring or ranking of parties, candidates, or camps is excluded.
+  \item \textbf{Formal scope disclaimer:} The Lean 4.37.1 proofs verify only the \emph{internal algebraic and logical invariants} of the abstract model and do not prove empirical political, social, psychological, or cryptographic validity.
+  \item \textbf{Synthetic illustration disclaimer:} The Python simulation is a \emph{synthetic numerical example}, not real survey data, and serves only to visualize the model's algebraic boundary conditions.
+\end{enumerate}
+\end{remark}
+
+\section{International Relations and Intelligence Studies: Cognitive Security and the Dynamics of Institutional Trust}
+\label{sec:ir_intel}
+\subsection{Transnational Epistemic Networks and Vulnerability of the Strategic Information Environment}
+From the perspective of international relations and intelligence studies, cognitive security is the capacity of a society to maintain autonomous judgment against distorting and anxiety-amplifying signals, whether external or internal, and to preserve rational decision-making structures in a crisis. \citet{lee2026digital} argues that extreme polarization in Korea's digital public sphere is not an accidental product of algorithmic bias alone but a structural phenomenon in which organized intervention interacts with actors who profit from spreading content. Similarly, \citet{park2025media}, taking the martial law of 3 December and the impeachment period as a case, discusses how media operate as active agents and not mere transmitters in an environment of digital political tribalism, while \citet{shin2025democracy} diagnoses Korean democracy after martial law and impeachment in terms of the interaction among the power elite, the far-right ecosystem, and the landscape of party politics.
+
+From a historical and cultural perspective, \citet{ahn2025conspiracy} analyze the conspiratorial imagination in Korean fiction of the 1990s and show that ``figures of the enemy'' and conspiracy narratives can be reconstructed to fill anxiety and narrative gaps even in the post-Cold War transition, when a clear external enemy recedes. This suggests that the vulnerability of today's information environment is not the product of any one platform but a combination of transnational networks with long-lived narrative structures that are reactivated at each socioeconomic transition.
+
+\subsection{Warning Indicators and OSINT Resilience}
+Defensive intelligence analysis does not rely on after-the-fact censorship that suppresses individual expression. It focuses on \emph{warning indicators based on open-source intelligence (OSINT)} that detect early a rise in the structural vulnerability of the public sphere as a whole. Synthesizing the literature yields the following structural signals as non-partisan warning indicators that identify no individuals.
+
+\begin{table}[htbp]
+\centering
+\caption{Defensive cognitive-security warning indicators synthesized from the literature. Source: author's synthesis of the works listed.}
+\label{tab:literature_map}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Study} & \textbf{Dimension} & \textbf{Core mechanism proposed by the original author (attributed summary)} & \textbf{Model parameter} \\
+\midrule
+\citet{lee2026digital} & Platforms and networks & Beyond algorithms and bias, organized intervention and commercial diffusion deepen tribalism and affective polarization & Exposure pressure ($e$) \\
+\citet{park2025media} & Media agency & Digital political tribalism and active media agency during the martial law and impeachment period & Exposure pressure ($e$) \\
+\citet{min2025election} & Audience moderation & Moderating effect of voters' political orientation on the relation between media use and belief in election fraud & Exposure ($e$), interaction \\
+\citet{kimlee2026fukushima} & Psychology, O-S-O-R model & Combined action of psychological motives, anxiety, and social networks in forming conspiracy beliefs about Fukushima treated water & Anxiety amplification ($a$) \\
+\citet{oh_enemy} & Political psychology & Psychological engine of antagonistic politics in Korea (a configuration of mutual complexes) & Anxiety ($a$), identity defense \\
+\citet{vanprooijen2018belief} & Social-psychological foundations & Four basic principles of conspiracy belief (consequential, universal, emotional, social) and its responsiveness to crisis & Anxiety ($a$), falsifiability ($f$) \\
+\citet{ahn2025conspiracy} & Cultural and narrative history & Reconstruction of the conspiratorial imagination and figures of the ``enemy'' after the Cold War in 1990s Korean literature & Narrative vulnerability ($b_0$) \\
+\citet{kim2025eai} & Institutional trust and backfire & Structure of perceived electoral fairness and trust in the National Election Commission, and the possible backfire of official responses & Trust ($c$), backfire ($r$) \\
+\citet{shin2025democracy} & Macro-level democracy & Diagnosis of democracy after martial law and impeachment: power elite, far-right ecosystem, party politics & Trust ($c$), environmental pressure \\
+\citet{an2026electoral} & Determinants of electoral conspiracy belief & Exploration of the determinants of electoral conspiracy beliefs in South Korea & Trust ($c$), falsifiability ($f$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Institutional Trust Dynamics and the Backfire Effect of Official Responses}
+\citet{kim2025eai} addresses perceptions of electoral fairness and trust in the National Election Commission under polarization, and points to the risk that, where institutional trust is already divided, explanations or rebuttals by official bodies may, contrary to intent, lead to a \emph{backfire effect} that strengthens skepticism. For defensive cognitive security this is an important design constraint. A state body that declares ``the right answer'' in a partisan or admonishing tone may act as upward pressure ($r > 0$) and not as defense; the precondition is instead to lower it, $r \to 0$, through \emph{procedural neutrality} such as audits, transparency, and third-party verifiability.
+
+\section{An Abstract Defensive Model and Its Formal Verification in Lean 4.37.1}
+\label{sec:formal_model}
+\subsection{Definition of the Discrete-Time Epistemic Resilience Model}
+To remove real-valued floating-point error and allow full verification with the Lean 4.37.1 core library alone, the state space is defined as the normalized integer interval $\{0, 1, \dots, S\}$ (for example, $S = 1000$ represents thousandths of the interval $[0, 1]$). The state variable $b_t \in \{0, \dots, S\}$ denotes \emph{epistemic vulnerability}, the degree of closed and unfalsifiable belief, at time $t$ ($b_t = 0$ is a state fully open to falsification; $b_t = S$ is a completely entrenched closed loop).
+
+The parameter tuple $p = (S, e, a, r, c, f) \in \mathbb{N}^6$ has the following meaning.
+\begin{itemize}
+  \item $e$ (\texttt{exp}): network exposure and echo-chamber amplification pressure
+  \item $a$ (\texttt{anx}): amplification pressure from emotional threat and anxiety
+  \item $r$ (\texttt{backfire}): partisan or defensive backfire (reactance) term of official responses
+  \item $c$ (\texttt{cred}): damping term for institutional credibility and procedural legitimacy
+  \item $f$ (\texttt{fals}): damping term for Popperian falsifiability, critical thinking, and prebunking
+\end{itemize}
+
+With total upward pressure $P(p) = e + a + r$ and total defensive damping $D(p) = c + f$, the one-step transition function $\mathrm{step}_p : \mathbb{N} \to \mathbb{N}$ is defined as discrete-time dynamics truncated at the lower bound $0$ and upper bound $S$:
+\begin{equation}
+  b_{t+1} = \mathrm{step}_p(b_t) = \min\!\Big(S,\; \max\big(0,\; b_t + P(p) - D(p)\big)\Big).
+  \label{eq:step}
+\end{equation}
+In Lean 4, natural-number (\texttt{Nat}) subtraction automatically truncates negative results to $0$, so the $\max(0, \cdot)$ operation is built in and the algebraic equivalence is exact.
+
+\subsection{Theorems Verified in Lean 4.37.1 and Axiom Audit}
+Table~\ref{tab:lean_theorems} lists the core internal invariants verified in the module \texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of theorems formally verified in Lean 4.37.1 (\texttt{lean/\allowbreak{}Epistemic\allowbreak{}Resilience.\allowbreak{}lean}). Source: author.}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\ttfamily\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\textrm{\textbf{Lean theorem}} & \textbf{Core mathematical statement} & \textbf{Defensive implication} \\
+\midrule
+traj\_bounded & $b_0 \le S \implies \forall t,\; b_t \le S$ & Global boundedness of the state space \\
+traj\_mono\_state & $b_1 \le b_2 \implies \forall t,\; \mathrm{traj}_p(b_1,t) \le \mathrm{traj}_p(b_2,t)$ & Monotonicity in initial vulnerability \\
+step\_anti\_damping & $D(p_1) \le D(p_2) \implies \mathrm{step}_{p_2}(b) \le \mathrm{step}_{p_1}(b)$ & Safety effect of stronger damping ($c,f$) \\
+backfire\_never\_improves & $\mathrm{step}_{p[r:=0]}(b) \le \mathrm{step}_p(b)$ & Backfire can never improve safety \\
+safe\_invariance & $P(p) \le D(p) \land b_0 \le \tau \implies \forall t,\; b_t \le \tau$ & Safe-zone invariance (threshold kept) \\
+traj\_nonincreasing\_of\_resilient & $P(p) \le D(p) \implies \forall t,\; b_{t+1} \le b_t$ & Monotone non-increasing recovery \\
+traj\_reaches\_zero\_of\_strict & $P(p) < D(p) \implies \mathrm{traj}_p(b_0, b_0) = 0$ & Finite-time absorption under strict resilience \\
+traj\_dominance & $\mathrm{dominates}(p_{\mathrm{def}}, p_{\mathrm{base}}) \implies \forall t,\; b^{\mathrm{def}}_t \le b^{\mathrm{base}}_t$ & Dominance of the defensive policy mix at every time \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The verification environment is Lean 4.37.1 (x86\_64 Linux, commit \texttt{6be762c4}). Using the pure core kernel without external libraries, the file compiled with \textbf{0 errors, 0 \texttt{sorry}, 0 custom axioms} (only the standard Lean axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}) and exit code \texttt{0}.
+
+\begin{remark}[Scope of the formal verification]
+Verification in Lean 4.37.1 guarantees only the algebraic and logical consistency \emph{within the abstract model} defined by Eq.~\eqref{eq:step}. The proofs do not establish the \emph{empirical validity} of claims about the psychology of real voters, the size of media effects, the trustworthiness of electoral institutions, or cryptographic security.
+\end{remark}
+
+\section{Econometric Evaluation Strategy and Synthetic Simulation}
+\label{sec:econometrics}
+\subsection{Econometric Identification Strategy for Evaluating Defensive Interventions}
+When data from the actual public sphere are used to evaluate defensive interventions (prebunking, information friction and source transparency, cross-cutting exposure, stronger procedural accountability), self-selection and endogeneity are the main obstacles. A layered identification strategy that reflects the variable structure of the literature is as follows.
+\begin{enumerate}
+  \item \textbf{Mediation and O-S-O-R structural model \citep{kimlee2026fukushima}:} Estimate, with bootstrap confidence intervals, the indirect effects running from individual characteristics ($O_1$) through perceived anxiety and threat and media exposure ($S$) to critical checking and reasoning ($O_2$) and finally to belief vulnerability ($R$).
+  \item \textbf{Moderation interaction model \citep{min2025election}:}
+  \begin{equation}
+    b_{it} = \alpha_i + \gamma_t + \beta_1\,\mathrm{Media}_{it} + \beta_2\,(\mathrm{Media}_{it} \times Z_i) + \delta\,\mathrm{Interv}_{it} + \varepsilon_{it},
+  \end{equation}
+  where $Z_i$ is political orientation or level of institutional trust measured in advance, and individual and time fixed effects ($\alpha_i, \gamma_t$) control for time-invariant confounders and common shocks.
+  \item \textbf{Panel difference-in-differences (DiD) and instrumental variables (IV):} For staggered prebunking campaigns or the introduction of source-labeling interfaces, use heterogeneous-treatment-effect estimators of the Callaway--Sant'Anna type and check for parallel pre-trends. Where exogenous variation is insufficient, consider platform feature release schedules or regional costs of access to information as candidate instruments, and state possible violations of the exclusion restriction.
+  \item \textbf{Sensitivity bounds:} Report the relative explanatory power that unobserved confounders would need in order to nullify the estimated defensive effect ($\hat{\delta}$), to guard against excessive causal claims.
+\end{enumerate}
+
+\subsection{Synthetic Numerical Simulation}
+As a \emph{synthetic numerical example} of the model's behavior, not empirical data, \texttt{scripts/\allowbreak{}simulate\_\allowbreak{}epistemic\_\allowbreak{}resilience.\allowbreak{}py} compares four hypothetical scenarios with $S = 1000$, initial vulnerability $b_0 = 0.32$, safety threshold $\tau = 0.35$, and time horizon $T = 24$.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthetic scenario results ($S=1000, b_0=0.32, \tau=0.35, T=24$; \textbf{not empirical data}). Source: author's calculation.}
+\label{tab:sim_summary}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \textbf{Pressure} & \textbf{Damping} & \textbf{Net} & \textbf{Resilience} & \textbf{Final} \\
+\textbf{Scenario} & \textbf{$(e+a+r)$} & \textbf{$(c+f)$} & \textbf{change} & \textbf{condition} & \textbf{$b_{24}$} \\
+\midrule
+S1: Crisis and echo chamber, no response & 0.090 & 0.060 & $+0.030$ & Not met & 1.000 \\
+S2: Partisan official response with backfire & 0.100 & 0.065 & $+0.035$ & Not met & 1.000 \\
+S3: Procedural neutrality alone & 0.075 & 0.075 & $0.000$ & Met & 0.320 \\
+S4: Defensive resilience package & 0.065 & 0.090 & $-0.025$ & Strictly met & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:trajectories} shows the trajectories of the four scenarios over time. S2, in which the official response causes backfire ($r = 0.025$), saturates at the upper bound of $1.000$ much as the no-response case (S1) does. S3, which removes backfire, keeps the initial safe level ($0.320$). S4, which strengthens institutional trust and falsifiability together, converges to $0.000$ in finite time under the strict resilience condition ($P < D$). Figure~\ref{fig:phase} visualizes the sharp separation between the resilient and entrenched regions in the plane of $(e+a+r)/S$ and $(c+f)/S$ along the diagonal boundary $c+f = e+a+r$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig1_trajectories.png}
+  \caption{Synthetic numerical example: trajectories of epistemic vulnerability by defensive policy mix ($b_0=0.32, \tau=0.35$; not empirical data). Source: author's calculation.}
+  \label{fig:trajectories}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig2_phase_damping.png}
+  \caption{Synthetic phase diagram: final vulnerability $b_{20}$ as a function of total pressure $(e+a+r)/S$ and total defensive damping $(c+f)/S$ (not empirical data). Source: author's calculation.}
+  \label{fig:phase}
+\end{figure}
+
+All six tests in the unit-test suite (\texttt{scripts/\allowbreak{}test\_\allowbreak{}simulation.\allowbreak{}py}; boundedness, monotonicity, backfire non-improvement, safe-zone invariance, finite-time absorption, policy dominance) passed. On the cases tested, the Python implementation agreed with the Lean 4.37.1 theorems.
+
+\section{Political-Philosophical Analysis: Epistemic Autonomy and Democratic Legitimacy}
+\label{sec:philosophy}
+Even if the formal model yields the condition $c + f \ge e + a + r$, a question of political philosophy remains: \emph{how can a democratic state raise $f$ and $c$ without sliding into authoritarian censorship or epistemic paternalism?}
+
+\subsection{Popperian Falsifiability versus Closed, Unfalsifiable Loops}
+For Karl Popper, the line between the open and the closed society lies not in ``possessing perfect truth'' but in ``maintaining institutions of falsifiability that can correct error.'' As \citet{vanprooijen2018belief} and \citet{ahn2025conspiracy} show, conspiracy narratives easily take on a self-sealing structure that absorbs contrary evidence as proof of concealment. Defensive policy should therefore not prohibit particular speech but increase \emph{the verifiability of sources, independent audit, and the openness of falsification procedures}, helping citizens to recognize closed loops for themselves (raising $f$).
+
+\subsection{Millian Pluralism and Rawlsian Public Reason}
+John Stuart Mill's defense of freedom of expression warns that if public power uniformly deletes minority opinions or mistaken claims, even true beliefs may decay from living argument into rigid dogma. John Rawls's principle of \emph{public reason} likewise requires that citizens in a plural society not impose their comprehensive worldviews on one another but secure legitimacy by appealing to procedural standards and public evidence that all can accept.
+
+This perspective resonates directly with the paper's Lean 4.37.1 theorem \texttt{backfire\_\allowbreak{}never\_\allowbreak{}improves}. When an official body coerces acceptance of a particular conclusion or uses partisan rhetoric, the neutrality of public reason is damaged, the backfire term $r > 0$ is activated, and, in the model, the epistemic safety of the whole society worsens. The most sustainable defensive cognitive security is thus not \emph{enforced silence} but a combination of \emph{procedural legitimacy, transparent institutions open to cross-examination, and citizens' capacity for autonomous discernment}.
+
+\section{Limitations}
+First, the figures in this paper come from synthetic data and are not measurements of actual public opinion or institutional trust. Second, the model covers only the average vulnerability of a single population and cannot reflect differences between groups or asymmetric networks. Third, the ten studies reviewed are not a sample drawn by systematic search. Fourth, the Lean proofs confirm only algebraic properties and do not guarantee that the assumptions fit reality.
+
+\section{Conclusion and AI Disclosure}
+\label{sec:conclusion}
+This working paper integrated ten Korean and international studies from the perspective of defensive cognitive security, formally verified the internal algebraic invariants of a discrete-time epistemic resilience model in Lean 4.37.1, and connected a synthetic simulation, an econometric identification strategy, and normative conditions from political philosophy. The implication of the model is as follows. Within the model, the safety of a democratic public sphere is secured not by suppressing expression but by (1) minimizing the backfire of official responses ($r$) through procedural neutrality, and (2) keeping the sum of institutional trust ($c$) and falsifiability and prebunking ($f$) at or above exposure and anxiety pressure ($e+a$). Future research should estimate the model's abstract parameters empirically by combining it with actual Korean panel and experimental data, and extend the formal verification to asymmetric network topologies.
+
+\vspace{1em}
+\noindent\textbf{AI Assistance Disclosure.}
+AI tools based on large language models assisted with structuring this working paper, cross-checking bibliographic metadata, drafting the Lean 4.37.1 formal proof code, the synthetic Python simulation, and LaTeX typesetting. The author bears responsibility for the final review of all cited references, the Lean 4.37.1 compilation results, the simulation unit tests, and the principles of neutrality and attribution. In the revision of 26 December 2026, Claude (Anthropic) was used to confirm the bibliographic records of six Korean sources in DBpia, recompile the Lean file, draft the limitations section, and prepare this English translation.
+
+\vspace{0.5em}
+\noindent\textbf{Dual License.}
+Source code and Lean 4 proofs (\texttt{lean/}, \texttt{scripts/}) are released under the \textbf{MIT License}; the manuscript, documents, and figures (\texttt{paper/}, \texttt{README.\allowbreak{}md}) under \textbf{CC-BY-4.0}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
