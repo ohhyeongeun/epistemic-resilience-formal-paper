@@ -4,10 +4,22 @@
 \usepackage{geometry}
 \geometry{margin=2.4cm}
 
-\usepackage{fontspec}
-\setmainfont{Noto Serif CJK KR}[Script=Hangul,Language=Korean]
-\setsansfont{Noto Sans CJK KR}[Script=Hangul,Language=Korean]
-\setmonofont{Noto Sans Mono CJK KR}[Scale=0.88]
+\usepackage{luatexko}
+\IfFontExistsTF{Noto Serif CJK KR}{
+  \setmainfont{Noto Serif CJK KR}[Script=Hangul,Language=Korean]
+  \setsansfont{Noto Sans CJK KR}[Script=Hangul,Language=Korean]
+  \setmonofont{Noto Sans Mono CJK KR}[Scale=0.88]
+}{
+  \IfFontExistsTF{Noto Serif KR}{
+    \setmainhangulfont{Noto Serif KR}
+    \setsanshangulfont{Noto Sans KR}
+    \setmonohangulfont{Noto Sans KR}[Scale=0.88]
+  }{
+    \setmainhangulfont{Batang}
+    \setsanshangulfont{Malgun Gothic}
+    \setmonohangulfont{Malgun Gothic}[Scale=0.88]
+  }
+}
 
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
